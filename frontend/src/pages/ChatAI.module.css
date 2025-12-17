@@ -1,0 +1,106 @@
+.chatWrapper {
+  display: flex;
+  flex-direction: column;
+  height: 87%;
+  padding: 20px;
+  background: #fdfdfd;
+  border-radius: 16px;
+}
+
+/* KHUNG CHAT */
+.chatBox {
+  flex: 1;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+
+  overflow-y: auto; /* scroll chỉ trong khung */
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Tin nhắn người dùng */
+.userMessage {
+  align-self: flex-end;
+  background: #4f80ff;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 14px 14px 0 14px;
+  max-width: 70%;
+  font-size: 15px;
+
+  word-break: break-word; /* ⭐ quan trọng nhất */
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+/* Tin nhắn bot */
+.botMessage {
+  align-self: flex-start;
+  background: #f1f3ff;
+  color: #333;
+  padding: 10px 16px;
+  border-radius: 14px 14px 14px 0;
+  max-width: 70%;
+  font-size: 15px;
+
+  word-break: break-word; /* ⭐ bắt buộc */
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+/* KHU NHẬP TIN NHẮN */
+.inputArea {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px; /* ↓ thu hẹp khoảng cách với chatbox */
+}
+
+.inputArea input {
+  flex: 1;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #cdd6f4;
+  font-size: 15px;
+  outline: none;
+  background: #f7f9ff;
+}
+
+.inputArea input:focus {
+  border-color: #4f80ff;
+  background: #fff;
+}
+
+.inputArea button {
+  padding: 14px 22px;
+  background: #4f80ff;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.inputArea button:hover {
+  opacity: 0.95;
+}
+
+.inputArea button:active {
+  transform: scale(0.98);
+}
+
+/* ===== Animation ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

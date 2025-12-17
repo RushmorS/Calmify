@@ -6,40 +6,28 @@ const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
 const authMiddleware = async (req, res, next) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1] || req.cookies?.token;
+    const authHeader = req.headers.authorization;
 
-    if (!token) {
-      return res.status(401).json({ success: false, message: "No token provided" });
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ message: "Missing token" });
     }
 
+    const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    console.log("Nội dung Token:", decoded); 
-    const userId = decoded.id; 
-
-    if (!userId) {
-      console.error("Lỗi: Token hợp lệ nhưng không chứa 'id'");
-      return res.status(401).json({ success: false, message: "Token missing ID" });
-    }
-
     const user = await prisma.user.findUnique({
-      where: { id: userId }, 
-      select: {
-        id: true,
-        email: true,
-      },
+      where: { id: decoded.id },
+      select: { id: true, email: true },
     });
 
     if (!user) {
-      return res.status(401).json({ success: false, message: "User not found" });
+      return res.status(401).json({ message: "User not found" });
     }
 
     req.user = user;
     next();
-  } catch (error) {
-    console.error("Auth Middleware Error:", error.message);
-    return res.status(401).json({ success: false, message: "Invalid token" });
+  } catch (err) {
+    return res.status(401).json({ message: "Invalid token" });
   }
 };
-
 export default authMiddleware;

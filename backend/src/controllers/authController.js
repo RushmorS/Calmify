@@ -8,10 +8,14 @@ const authController = {
       const { email, password, age, gender, job } = req.body;
 
       if (!email || !password) {
-        return res.status(400).json({ success: false, message: "Email và mật khẩu là bắt buộc" });
+        return res
+          .status(400)
+          .json({ success: false, message: "Email và mật khẩu là bắt buộc" });
       }
       if (!validator.isEmail(email)) {
-        return res.status(400).json({ success: false, message: "Email không hợp lệ" });
+        return res
+          .status(400)
+          .json({ success: false, message: "Email không hợp lệ" });
       }
       if (!validatePassword(password)) {
         return res.status(400).json({
@@ -22,11 +26,21 @@ const authController = {
       }
 
       const ageInt = age ? parseInt(age, 10) : null;
-      const user = await authService.register({ email, password, age: ageInt, gender, job });
-      res.status(201).json({ success: true, message: "Đăng ký thành công", data: user });
+      const user = await authService.register({
+        email,
+        password,
+        age: ageInt,
+        gender,
+        job,
+      });
+      res
+        .status(201)
+        .json({ success: true, message: "Đăng ký thành công", data: user });
     } catch (err) {
       if (err.code === "P2002" && err.meta?.target?.includes("email")) {
-        return res.status(409).json({ success: false, message: "Email đã được sử dụng" });
+        return res
+          .status(409)
+          .json({ success: false, message: "Email đã được sử dụng" });
       }
       next(err);
     }
@@ -35,48 +49,58 @@ const authController = {
   login: async (req, res, next) => {
     try {
       const { email, password } = req.body;
-
       if (!email || !password) {
-        return res.status(400).json({ success: false, message: "Email và mật khẩu là bắt buộc" });
+        return res
+          .status(400)
+          .json({ success: false, message: "Email và mật khẩu là bắt buộc" });
       }
-
       const result = await authService.login({ email, password });
-      res.cookie("token", result.token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        maxAge: 24 * 60 * 60 * 1000,
+      res.json({
+        success: true,
+        message: "Đăng nhập thành công",
+        token: result.token,
+        user: result.user,
       });
-
-      res.json({ success: true, message: "Đăng nhập thành công", data: result });
     } catch (err) {
-      res.status(401).json({ success: false, message: err.message || "Sai email hoặc mật khẩu" });
+      res.status(401).json({
+        success: false,
+        message: err.message || "Sai email hoặc mật khẩu",
+      });
     }
   },
 
- forgotPassword: async (req, res, next) => {
+  forgotPassword: async (req, res, next) => {
     try {
-      console.log("ĐÃ VÀO CONTROLLER. req.body LÀ:", req.body); 
+      console.log("ĐÃ VÀO CONTROLLER. req.body LÀ:", req.body);
       const { email } = req.body;
-      if (!email) return res.status(400).json({ success: false, message: "Vui lòng nhập email" });
+      if (!email)
+        return res
+          .status(400)
+          .json({ success: false, message: "Vui lòng nhập email" });
 
       await authService.sendForgotOTP({ email });
-      res.json({ success: true, message: "OTP đã được gửi tới email (nếu tài khoản tồn tại)" });
+      res.json({
+        success: true,
+        message: "OTP đã được gửi tới email (nếu tài khoản tồn tại)",
+      });
     } catch (err) {
       next(err);
     }
   },
 
- verifyOtp: async (req, res, next) => {
+  verifyOtp: async (req, res, next) => {
     try {
       const { email, otp } = req.body;
       if (!email || !otp) {
-        return res.status(400).json({ success: false, message: "Thiếu email hoặc OTP" });
+        return res
+          .status(400)
+          .json({ success: false, message: "Thiếu email hoặc OTP" });
       }
       const { resetToken } = await authService.verifyOtp({ email, otp });
       res.json({
         success: true,
         message: "Xác thực OTP thành công",
-        resetToken, 
+        resetToken,
       });
     } catch (err) {
       next(err);
@@ -99,7 +123,6 @@ const authController = {
     }
   },
 
-
   logout: async (req, res, next) => {
     try {
       res.clearCookie("token");
@@ -116,7 +139,6 @@ const authController = {
       next(err);
     }
   },
-  
 };
 
 export default authController;
